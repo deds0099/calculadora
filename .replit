@@ -1,3 +1,26 @@
 modules = ["python-3.11"]
 [agent]
 expertMode = true
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Simulacao Engorda Gado"
+
+[[workflows.workflow]]
+name = "Simulacao Engorda Gado"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python simulacao_engorda_gado.py"
+
+[workflows.workflow.metadata]
+outputType = "console"
