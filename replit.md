@@ -58,13 +58,22 @@ Preferred communication style: Simple, everyday language.
 
 ### Core Business Logic
 1. **Peso Total Inicial**: quantidade × peso médio inicial
-2. **Consumo de Ração**: 2,5% do peso vivo total por dia × período
+2. **Consumo de Ração**: percentual configurável do peso vivo total por dia × período
 3. **Custo Total da Ração**: consumo total × preço da ração
 4. **Custo dos Animais**: valor gasto na compra dos animais
 5. **Custo Total**: custo da ração + custo dos animais
 6. **Receita Bruta**: peso total inicial × preço da carne
 7. **Lucro Estimado**: receita bruta - custo total
 8. **Margem de Lucro**: (lucro ÷ receita) × 100%
+
+### Input Parameters
+- **Quantidade de animais**: número inteiro positivo
+- **Peso médio inicial**: peso em kg por animal
+- **Período de engorda**: duração em dias
+- **Consumo diário**: percentual configurável entre 0,1% e 10% do peso vivo
+- **Preço da ração**: valor em R$ por kg
+- **Preço da carne**: valor em R$ por kg
+- **Valor dos animais**: custo total de aquisição em R$
 
 ## External Dependencies
 
