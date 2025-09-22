@@ -23,13 +23,13 @@ function formatarPercentual(valor) {
 
 // Função principal de cálculo
 function calcularSimulacao(dados) {
-    const { quantidade, pesoInicial, periodoEngorda, precoRacao, precoCarne, valorAnimais } = dados;
+    const { quantidade, pesoInicial, periodoEngorda, percentualConsumo, precoRacao, precoCarne, valorAnimais } = dados;
     
     // 1. Peso total inicial dos animais
     const pesoTotalInicial = quantidade * pesoInicial;
     
-    // 2. Consumo total de ração (2,5% do peso vivo total por dia)
-    const consumoDiarioRacao = pesoTotalInicial * 0.025; // 2.5%
+    // 2. Consumo total de ração (percentual definido do peso vivo total por dia)
+    const consumoDiarioRacao = pesoTotalInicial * (percentualConsumo / 100);
     const consumoTotalRacao = consumoDiarioRacao * periodoEngorda;
     
     // 3. Custo total da ração
@@ -167,6 +167,10 @@ function validarFormulario(dados) {
         erros.push('Período de engorda deve ser maior que zero');
     }
     
+    if (!dados.percentualConsumo || Number.isNaN(dados.percentualConsumo) || dados.percentualConsumo < 0.1 || dados.percentualConsumo > 10) {
+        erros.push('Percentual de consumo deve estar entre 0,1% e 10%');
+    }
+    
     if (!dados.precoRacao || dados.precoRacao <= 0) {
         erros.push('Preço da ração deve ser maior que zero');
     }
@@ -200,6 +204,7 @@ document.addEventListener('DOMContentLoaded', function() {
             quantidade: parseInt(document.getElementById('quantidade').value),
             pesoInicial: parseFloat(document.getElementById('pesoInicial').value),
             periodoEngorda: parseInt(document.getElementById('periodoEngorda').value),
+            percentualConsumo: parseFloat(document.getElementById('percentualConsumo').value),
             precoRacao: parseFloat(document.getElementById('precoRacao').value),
             precoCarne: parseFloat(document.getElementById('precoCarne').value),
             valorAnimais: parseFloat(document.getElementById('valorAnimais').value)

@@ -60,9 +60,11 @@ Preferred communication style: Simple, everyday language.
 1. **Peso Total Inicial**: quantidade × peso médio inicial
 2. **Consumo de Ração**: 2,5% do peso vivo total por dia × período
 3. **Custo Total da Ração**: consumo total × preço da ração
-4. **Receita Bruta**: peso total inicial × preço da carne
-5. **Lucro Estimado**: receita bruta - custo da ração
-6. **Margem de Lucro**: (lucro ÷ receita) × 100%
+4. **Custo dos Animais**: valor gasto na compra dos animais
+5. **Custo Total**: custo da ração + custo dos animais
+6. **Receita Bruta**: peso total inicial × preço da carne
+7. **Lucro Estimado**: receita bruta - custo total
+8. **Margem de Lucro**: (lucro ÷ receita) × 100%
 
 ## External Dependencies
 
