@@ -23,7 +23,7 @@ function formatarPercentual(valor) {
 
 // Função principal de cálculo
 function calcularSimulacao(dados) {
-    const { quantidade, pesoInicial, periodoEngorda, precoRacao, precoCarne } = dados;
+    const { quantidade, pesoInicial, periodoEngorda, precoRacao, precoCarne, valorAnimais } = dados;
     
     // 1. Peso total inicial dos animais
     const pesoTotalInicial = quantidade * pesoInicial;
@@ -38,8 +38,11 @@ function calcularSimulacao(dados) {
     // 4. Receita bruta (peso total × preço da carne)
     const receitaBruta = pesoTotalInicial * precoCarne;
     
-    // 5. Lucro estimado (receita bruta – custo da ração)
-    const lucroEstimado = receitaBruta - custoTotalRacao;
+    // 5. Custo total (ração + animais)
+    const custoTotal = custoTotalRacao + valorAnimais;
+    
+    // 6. Lucro estimado (receita bruta – custo total)
+    const lucroEstimado = receitaBruta - custoTotal;
     
     // Margem de lucro
     const margemLucro = receitaBruta > 0 ? (lucroEstimado / receitaBruta) * 100 : 0;
@@ -49,6 +52,8 @@ function calcularSimulacao(dados) {
         consumoDiarioRacao,
         consumoTotalRacao,
         custoTotalRacao,
+        valorAnimais,
+        custoTotal,
         receitaBruta,
         lucroEstimado,
         margemLucro
@@ -87,13 +92,16 @@ function exibirResultados(resultados) {
     const pesoTotalEl = document.getElementById('pesoTotal');
     const consumoRacaoEl = document.getElementById('consumoRacao');
     const custoRacaoEl = document.getElementById('custoRacao');
+    const custoAnimaisEl = document.getElementById('custoAnimais');
     const receitaBrutaEl = document.getElementById('receitaBruta');
     const lucroEstimadoEl = document.getElementById('lucroEstimado');
     const margemLucroEl = document.getElementById('margemLucro');
     
     // Elementos do resumo
     const summaryReceitaEl = document.getElementById('summaryReceita');
-    const summaryCustoEl = document.getElementById('summaryCusto');
+    const summaryCustoRacaoEl = document.getElementById('summaryCustoRacao');
+    const summaryCustoAnimaisEl = document.getElementById('summaryCustoAnimais');
+    const summaryCustoTotalEl = document.getElementById('summaryCustoTotal');
     const summaryLucroEl = document.getElementById('summaryLucro');
     
     // Exibir a seção de resultados
@@ -110,12 +118,15 @@ function exibirResultados(resultados) {
         animarNumero(pesoTotalEl, resultados.pesoTotalInicial, formatarPeso);
         animarNumero(consumoRacaoEl, resultados.consumoTotalRacao, formatarPeso);
         animarNumero(custoRacaoEl, resultados.custoTotalRacao, formatarMoeda);
+        animarNumero(custoAnimaisEl, resultados.valorAnimais, formatarMoeda);
         animarNumero(receitaBrutaEl, resultados.receitaBruta, formatarMoeda);
         animarNumero(lucroEstimadoEl, resultados.lucroEstimado, formatarMoeda);
         
         // Resumo
         animarNumero(summaryReceitaEl, resultados.receitaBruta, formatarMoeda);
-        animarNumero(summaryCustoEl, resultados.custoTotalRacao, formatarMoeda);
+        animarNumero(summaryCustoRacaoEl, resultados.custoTotalRacao, formatarMoeda);
+        animarNumero(summaryCustoAnimaisEl, resultados.valorAnimais, formatarMoeda);
+        animarNumero(summaryCustoTotalEl, resultados.custoTotal, formatarMoeda);
         animarNumero(summaryLucroEl, resultados.lucroEstimado, formatarMoeda);
         
         // Margem de lucro (sem animação, apenas exibe)
@@ -164,6 +175,10 @@ function validarFormulario(dados) {
         erros.push('Preço da carne deve ser maior que zero');
     }
     
+    if (!dados.valorAnimais || dados.valorAnimais <= 0) {
+        erros.push('Valor gasto nos animais deve ser maior que zero');
+    }
+    
     return erros;
 }
 
@@ -186,7 +201,8 @@ document.addEventListener('DOMContentLoaded', function() {
             pesoInicial: parseFloat(document.getElementById('pesoInicial').value),
             periodoEngorda: parseInt(document.getElementById('periodoEngorda').value),
             precoRacao: parseFloat(document.getElementById('precoRacao').value),
-            precoCarne: parseFloat(document.getElementById('precoCarne').value)
+            precoCarne: parseFloat(document.getElementById('precoCarne').value),
+            valorAnimais: parseFloat(document.getElementById('valorAnimais').value)
         };
         
         // Validar dados
