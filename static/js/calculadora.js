@@ -23,7 +23,7 @@ function formatarPercentual(valor) {
 
 // Função principal de cálculo
 function calcularSimulacao(dados) {
-    const { quantidade, pesoInicial, periodoEngorda, percentualConsumo, precoRacao, precoCarne, valorAnimais } = dados;
+    const { quantidade, pesoInicial, pesoFinalEstimado, periodoEngorda, percentualConsumo, precoRacao, precoCarne, valorAnimais } = dados;
     
     // 1. Peso total inicial dos animais
     const pesoTotalInicial = quantidade * pesoInicial;
@@ -35,13 +35,16 @@ function calcularSimulacao(dados) {
     // 3. Custo total da ração
     const custoTotalRacao = consumoTotalRacao * precoRacao;
     
-    // 4. Receita bruta (peso total × preço da carne)
-    const receitaBruta = pesoTotalInicial * precoCarne;
+    // 4. Peso total final estimado dos animais
+    const pesoTotalFinalEstimado = quantidade * pesoFinalEstimado;
     
-    // 5. Custo total (ração + animais)
+    // 5. Receita bruta (peso total final estimado × preço da carne)
+    const receitaBruta = pesoTotalFinalEstimado * precoCarne;
+    
+    // 6. Custo total (ração + animais)
     const custoTotal = custoTotalRacao + valorAnimais;
     
-    // 6. Lucro estimado (receita bruta – custo total)
+    // 7. Lucro estimado (receita bruta – custo total)
     const lucroEstimado = receitaBruta - custoTotal;
     
     // Margem de lucro
@@ -49,6 +52,7 @@ function calcularSimulacao(dados) {
     
     return {
         pesoTotalInicial,
+        pesoTotalFinalEstimado,
         consumoDiarioRacao,
         consumoTotalRacao,
         custoTotalRacao,
@@ -163,6 +167,14 @@ function validarFormulario(dados) {
         erros.push('Peso inicial deve ser maior que zero');
     }
     
+    if (!dados.pesoFinalEstimado || dados.pesoFinalEstimado <= 0) {
+        erros.push('Peso final estimado deve ser maior que zero');
+    }
+    
+    if (dados.pesoFinalEstimado && dados.pesoInicial && dados.pesoFinalEstimado <= dados.pesoInicial) {
+        erros.push('Peso final estimado deve ser maior que o peso inicial');
+    }
+    
     if (!dados.periodoEngorda || dados.periodoEngorda <= 0) {
         erros.push('Período de engorda deve ser maior que zero');
     }
@@ -203,6 +215,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const dados = {
             quantidade: parseInt(document.getElementById('quantidade').value),
             pesoInicial: parseFloat(document.getElementById('pesoInicial').value),
+            pesoFinalEstimado: parseFloat(document.getElementById('pesoFinalEstimado').value),
             periodoEngorda: parseInt(document.getElementById('periodoEngorda').value),
             percentualConsumo: parseFloat(document.getElementById('percentualConsumo').value),
             precoRacao: parseFloat(document.getElementById('precoRacao').value),
