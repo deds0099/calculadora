@@ -1,0 +1,231 @@
+// Funções de formatação
+function formatarMoeda(valor) {
+    return new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    }).format(valor);
+}
+
+function formatarPeso(valor) {
+    return new Intl.NumberFormat('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(valor) + ' kg';
+}
+
+function formatarPercentual(valor) {
+    return new Intl.NumberFormat('pt-BR', {
+        style: 'percent',
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+    }).format(valor / 100);
+}
+
+// Função principal de cálculo
+function calcularSimulacao(dados) {
+    const { quantidade, pesoInicial, periodoEngorda, precoRacao, precoCarne } = dados;
+    
+    // 1. Peso total inicial dos animais
+    const pesoTotalInicial = quantidade * pesoInicial;
+    
+    // 2. Consumo total de ração (2,5% do peso vivo total por dia)
+    const consumoDiarioRacao = pesoTotalInicial * 0.025; // 2.5%
+    const consumoTotalRacao = consumoDiarioRacao * periodoEngorda;
+    
+    // 3. Custo total da ração
+    const custoTotalRacao = consumoTotalRacao * precoRacao;
+    
+    // 4. Receita bruta (peso total × preço da carne)
+    const receitaBruta = pesoTotalInicial * precoCarne;
+    
+    // 5. Lucro estimado (receita bruta – custo da ração)
+    const lucroEstimado = receitaBruta - custoTotalRacao;
+    
+    // Margem de lucro
+    const margemLucro = receitaBruta > 0 ? (lucroEstimado / receitaBruta) * 100 : 0;
+    
+    return {
+        pesoTotalInicial,
+        consumoDiarioRacao,
+        consumoTotalRacao,
+        custoTotalRacao,
+        receitaBruta,
+        lucroEstimado,
+        margemLucro
+    };
+}
+
+// Função para animar os números
+function animarNumero(elemento, valorFinal, formatter) {
+    const valorInicial = 0;
+    const duracao = 1000; // 1 segundo
+    const incremento = 50; // 50ms por frame
+    const passos = duracao / incremento;
+    const incrementoValor = valorFinal / passos;
+    
+    let valorAtual = valorInicial;
+    let passo = 0;
+    
+    const intervalo = setInterval(() => {
+        passo++;
+        valorAtual += incrementoValor;
+        
+        if (passo >= passos) {
+            valorAtual = valorFinal;
+            clearInterval(intervalo);
+        }
+        
+        elemento.textContent = formatter(valorAtual);
+    }, incremento);
+}
+
+// Função para exibir os resultados
+function exibirResultados(resultados) {
+    const resultadosSection = document.getElementById('resultados');
+    
+    // Elementos dos resultados
+    const pesoTotalEl = document.getElementById('pesoTotal');
+    const consumoRacaoEl = document.getElementById('consumoRacao');
+    const custoRacaoEl = document.getElementById('custoRacao');
+    const receitaBrutaEl = document.getElementById('receitaBruta');
+    const lucroEstimadoEl = document.getElementById('lucroEstimado');
+    const margemLucroEl = document.getElementById('margemLucro');
+    
+    // Elementos do resumo
+    const summaryReceitaEl = document.getElementById('summaryReceita');
+    const summaryCustoEl = document.getElementById('summaryCusto');
+    const summaryLucroEl = document.getElementById('summaryLucro');
+    
+    // Exibir a seção de resultados
+    resultadosSection.style.display = 'block';
+    
+    // Scroll suave para os resultados
+    resultadosSection.scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'start'
+    });
+    
+    // Animar os números
+    setTimeout(() => {
+        animarNumero(pesoTotalEl, resultados.pesoTotalInicial, formatarPeso);
+        animarNumero(consumoRacaoEl, resultados.consumoTotalRacao, formatarPeso);
+        animarNumero(custoRacaoEl, resultados.custoTotalRacao, formatarMoeda);
+        animarNumero(receitaBrutaEl, resultados.receitaBruta, formatarMoeda);
+        animarNumero(lucroEstimadoEl, resultados.lucroEstimado, formatarMoeda);
+        
+        // Resumo
+        animarNumero(summaryReceitaEl, resultados.receitaBruta, formatarMoeda);
+        animarNumero(summaryCustoEl, resultados.custoTotalRacao, formatarMoeda);
+        animarNumero(summaryLucroEl, resultados.lucroEstimado, formatarMoeda);
+        
+        // Margem de lucro (sem animação, apenas exibe)
+        setTimeout(() => {
+            if (resultados.lucroEstimado >= 0) {
+                margemLucroEl.textContent = `Margem: ${formatarPercentual(resultados.margemLucro)}`;
+                margemLucroEl.style.color = '#4CAF50';
+            } else {
+                margemLucroEl.textContent = 'Prejuízo';
+                margemLucroEl.style.color = '#f44336';
+            }
+        }, 500);
+        
+    }, 200);
+    
+    // Aplicar cores condicionais para lucro/prejuízo
+    const lucroCard = lucroEstimadoEl.closest('.result-card');
+    if (resultados.lucroEstimado >= 0) {
+        lucroCard.style.background = 'linear-gradient(135deg, #4CAF50, #45a049)';
+    } else {
+        lucroCard.style.background = 'linear-gradient(135deg, #f44336, #d32f2f)';
+    }
+}
+
+// Função para validar os dados do formulário
+function validarFormulario(dados) {
+    const erros = [];
+    
+    if (!dados.quantidade || dados.quantidade <= 0) {
+        erros.push('Quantidade de animais deve ser maior que zero');
+    }
+    
+    if (!dados.pesoInicial || dados.pesoInicial <= 0) {
+        erros.push('Peso inicial deve ser maior que zero');
+    }
+    
+    if (!dados.periodoEngorda || dados.periodoEngorda <= 0) {
+        erros.push('Período de engorda deve ser maior que zero');
+    }
+    
+    if (!dados.precoRacao || dados.precoRacao <= 0) {
+        erros.push('Preço da ração deve ser maior que zero');
+    }
+    
+    if (!dados.precoCarne || dados.precoCarne <= 0) {
+        erros.push('Preço da carne deve ser maior que zero');
+    }
+    
+    return erros;
+}
+
+// Função para exibir erros
+function exibirErros(erros) {
+    alert('Por favor, corrija os seguintes erros:\n\n' + erros.join('\n'));
+}
+
+// Event listener para o formulário
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('simulacaoForm');
+    const btnCalcular = form.querySelector('.btn-calculate');
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Coletar dados do formulário
+        const dados = {
+            quantidade: parseInt(document.getElementById('quantidade').value),
+            pesoInicial: parseFloat(document.getElementById('pesoInicial').value),
+            periodoEngorda: parseInt(document.getElementById('periodoEngorda').value),
+            precoRacao: parseFloat(document.getElementById('precoRacao').value),
+            precoCarne: parseFloat(document.getElementById('precoCarne').value)
+        };
+        
+        // Validar dados
+        const erros = validarFormulario(dados);
+        if (erros.length > 0) {
+            exibirErros(erros);
+            return;
+        }
+        
+        // Adicionar estado de loading
+        btnCalcular.disabled = true;
+        btnCalcular.classList.add('loading');
+        btnCalcular.innerHTML = '<i class="fas fa-spinner"></i> Calculando...';
+        
+        // Simular processamento (para UX)
+        setTimeout(() => {
+            // Calcular resultados
+            const resultados = calcularSimulacao(dados);
+            
+            // Exibir resultados
+            exibirResultados(resultados);
+            
+            // Remover estado de loading
+            btnCalcular.disabled = false;
+            btnCalcular.classList.remove('loading');
+            btnCalcular.innerHTML = '<i class="fas fa-calculator"></i> Calcular Simulação';
+        }, 800);
+    });
+    
+    // Adicionar animações aos cards de resultado
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, index) => {
+            if (entry.isIntersecting) {
+                entry.target.style.setProperty('--delay', index);
+            }
+        });
+    });
+    
+    document.querySelectorAll('.result-card').forEach(card => {
+        observer.observe(card);
+    });
+});
